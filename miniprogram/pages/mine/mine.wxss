@@ -1,0 +1,8 @@
+.status {
+  display: flex;
+  align-items: center;
+}
+
+.status--on {
+  color: var(--color-primary);
+}

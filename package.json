@@ -1,0 +1,16 @@
+{
+  "name": "miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WeChat Mini Program (native framework + TypeScript + TDesign)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "tdesign-miniprogram": "^1.18.1"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^5.3.2",
+    "typescript": "^5.9.3"
+  }
+}

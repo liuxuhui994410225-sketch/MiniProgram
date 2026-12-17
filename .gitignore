@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+miniprogram/miniprogram_npm/
+
+# WeChat DevTools private config (per-developer settings)
+project.private.config.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

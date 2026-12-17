@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.card {
+  padding: 32rpx;
+  border-radius: var(--radius-card, 16rpx);
+  background-color: var(--color-card, #ffffff);
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card__title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.card__desc {
+  display: block;
+  margin-top: 8rpx;
+  color: var(--color-text-secondary, #8a8f99);
+  font-size: 26rpx;
+}
+
+.card__body {
+  margin-top: 24rpx;
+}
+
+.card__body:empty {
+  margin-top: 0;
+}
