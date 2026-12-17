@@ -1,17 +1,24 @@
 # Dependencies
 node_modules/
-miniprogram/miniprogram_npm/
 
-# WeChat DevTools private config (per-developer settings)
-project.private.config.json
+# Build output (dist/dev/<platform>, dist/build/<platform>)
+dist/
+
+# Local env overrides
+*.local
 
 # Logs
+logs/
 *.log
 npm-debug.log*
+
+# WeChat DevTools private config generated inside dist
+project.private.config.json
 
 # OS / Editor
 .DS_Store
 Thumbs.db
 .idea/
+.hbuilderx/
 .vscode/*
 !.vscode/extensions.json

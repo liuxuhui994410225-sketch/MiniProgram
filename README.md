@@ -1,84 +1,117 @@
 # MiniProgram
 
-微信小程序项目，业务内容待定。当前仓库只包含基础框架：工程配置、网络请求封装、本地存储、登录流程、通用组件和两个示例页面。
+微信小程序项目，业务内容待定。基于 uni-app 开发，同一套代码可编译为**微信小程序**和**网页（H5）**。当前仓库只包含基础框架：工程配置、多环境配置、网络请求封装、本地存储、登录流程、通用组件和两个示例页面。
 
 ## 技术栈
 
 | 项 | 选型 |
 | --- | --- |
-| 框架 | 微信小程序原生框架 |
-| 语言 | TypeScript（微信开发者工具内置编译插件编译，无额外构建链） |
-| UI 组件库 | [TDesign 小程序版](https://tdesign.tencent.com/miniprogram/overview) |
-| 类型声明 | `miniprogram-api-typings` |
+| 框架 | [uni-app](https://uniapp.dcloud.net.cn/)（Vue 3 `<script setup>` + Vite） |
+| 语言 | TypeScript |
+| UI 组件库 | [Wot UI（wot-design-uni）](https://v1.wot-ui.cn/)，支持小程序和 H5 |
+| 样式 | SCSS（`sass` 锁定 1.78.0，Wot UI 暂不兼容更高版本） |
+| 目标平台 | 微信小程序（主）、H5 |
 
 ## 环境要求
 
-- [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html) 稳定版
-- Node.js >= 18（仅用于安装 npm 依赖和类型检查）
+- Node.js >= 18
+- [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)（运行和发布微信小程序）
+- 编辑器推荐 VS Code + Vue - Official 插件
 
 ## 快速开始
 
-1. 安装依赖
+```bash
+npm install
+```
 
-   ```bash
-   npm install
-   ```
+### 在浏览器中开发（H5）
 
-2. 微信开发者工具 → 导入项目 → 目录选择**仓库根目录**（不是 `miniprogram/`）。
-3. AppID：`project.config.json` 里默认是 `touristappid`（游客模式，无法真机预览和上传）。拿到正式 AppID 后替换该字段。
-4. 菜单栏 **工具 → 构建 npm**，生成 `miniprogram/miniprogram_npm/`。每次增删 npm 依赖后都要重新构建。
-5. 开发阶段后端未就绪时，在 **详情 → 本地设置** 勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。
+```bash
+npm run dev:h5
+```
+
+终端会打印本地地址（默认 `http://localhost:5173`），浏览器打开即可，改代码自动刷新。适合调页面布局；微信专属能力（登录、支付等）在 H5 不可用。
+
+### 在微信小程序中开发
+
+```bash
+npm run dev:mp-weixin
+```
+
+1. 命令会持续监听源码，编译产物输出到 `dist/dev/mp-weixin/`。
+2. 微信开发者工具 → 导入项目 → 目录选择 **`dist/dev/mp-weixin`**（不是仓库根目录）。
+3. 改源码后开发者工具自动刷新。
+
+AppID：`src/manifest.json` → `mp-weixin.appid` 默认是 `touristappid`（游客模式，不能真机预览和上传）。到 [微信公众平台](https://mp.weixin.qq.com) 注册小程序拿到 AppID 后替换。
+
+## 常用命令
+
+| 命令 | 说明 | 产物目录 |
+| --- | --- | --- |
+| `npm run dev:h5` | H5 开发 | 内存（dev server） |
+| `npm run dev:mp-weixin` | 微信小程序开发 | `dist/dev/mp-weixin` |
+| `npm run build:mp-weixin:test` | 微信小程序体验版构建（使用 `.env.test`） | `dist/build/mp-weixin` |
+| `npm run build:mp-weixin` | 微信小程序正式构建 | `dist/build/mp-weixin` |
+| `npm run build:h5` | H5 正式构建 | `dist/build/h5` |
+| `npm run type-check` | TypeScript 类型检查 | - |
 
 ## 目录结构
 
 ```text
 .
-├── miniprogram/                 # 小程序源码根目录（miniprogramRoot）
+├── src/
 │   ├── api/                     # 接口定义，按业务模块拆分
 │   │   └── user.ts
-│   ├── assets/images/           # 静态图片
-│   ├── components/              # 自定义组件
+│   ├── components/              # 自定义组件（easycom 自动注册）
 │   │   └── section-card/        # 示例：带标题的卡片容器
-│   ├── config/index.ts          # 多环境配置（baseURL 等）
+│   ├── config/index.ts          # 运行时配置：接口地址、平台、模式、版本
 │   ├── pages/                   # 页面
-│   │   ├── index/               # 首页（tabBar）
-│   │   └── mine/                # 我的（tabBar）
+│   │   ├── index/index.vue      # 首页（tabBar）
+│   │   └── mine/mine.vue        # 我的（tabBar）
+│   ├── static/                  # 静态资源，原样拷贝
 │   ├── utils/
-│   │   ├── auth.ts              # 登录：wx.login → 后端换 token
-│   │   ├── request.ts           # wx.request Promise 封装
+│   │   ├── auth.ts              # 登录：小程序 uni.login → 后端换 token
+│   │   ├── request.ts           # uni.request Promise 封装
 │   │   ├── storage.ts           # 带过期时间的本地存储
 │   │   └── util.ts              # 通用函数（formatTime / debounce / throttle）
-│   ├── app.json                 # 全局配置：页面、窗口、tabBar
-│   ├── app.ts                   # 应用入口：恢复登录态、版本更新检测
-│   ├── app.wxss                 # 全局样式与 CSS 变量
-│   └── sitemap.json
-├── typings/index.d.ts           # 全局类型（IAppOption 等）
-├── project.config.json          # 开发者工具项目配置（提交到仓库）
-├── project.private.config.json  # 个人本地配置（已忽略，不提交）
-├── package.json
-└── tsconfig.json
+│   ├── App.vue                  # 应用入口：全局样式、小程序版本更新检测
+│   ├── main.ts
+│   ├── manifest.json            # 应用配置：名称、版本、各平台配置（含微信 AppID）
+│   ├── pages.json               # 页面路由、窗口样式、tabBar、easycom 规则
+│   ├── uni.scss                 # 全局 SCSS 变量（自动注入，无需 import）
+│   ├── env.d.ts                 # 环境变量等全局类型
+│   └── shims-uni.d.ts
+├── .env.development             # 开发环境变量
+├── .env.test                    # 体验版环境变量
+├── .env.production              # 正式环境变量
+├── index.html                   # H5 入口
+├── vite.config.ts
+├── tsconfig.json
+└── package.json
 ```
 
 ## 开发约定
 
 ### 多环境配置
 
-`miniprogram/config/index.ts` 根据 `wx.getAccountInfoSync().miniProgram.envVersion` 自动切换：
+接口地址写在项目根目录的 `.env.*` 文件中，构建时按模式选择：
 
-| envVersion | 场景 | 默认 baseURL |
+| 文件 | 模式 | 使用场景 |
 | --- | --- | --- |
-| `develop` | 开发者工具 / 预览 | `https://dev-api.example.com` |
-| `trial` | 体验版 | `https://test-api.example.com` |
-| `release` | 正式版 | `https://api.example.com` |
+| `.env.development` | development | `npm run dev:*` |
+| `.env.test` | test | `npm run build:mp-weixin:test`（体验版） |
+| `.env.production` | production | `npm run build:*`（正式版） |
 
-后端确定后替换为真实地址，并在小程序管理后台 **开发管理 → 开发设置 → 服务器域名** 中配置 request 合法域名。
+当前都是 `example.com` 占位地址，后端确定后替换。新增变量必须以 `VITE_` 开头，并在 `src/env.d.ts` 的 `ImportMetaEnv` 中声明类型。个人本地覆盖用 `.env.*.local`（已忽略，不提交）。
+
+小程序体验版 / 正式版的接口域名必须在 **微信公众平台 → 开发管理 → 开发设置 → 服务器域名** 中配置为 request 合法域名。
 
 ### 网络请求
 
-统一使用 `utils/request.ts`，接口函数写在 `api/` 下：
+统一使用 `src/utils/request.ts`，接口函数写在 `src/api/` 下：
 
 ```ts
-import { http } from '../utils/request'
+import { http } from '@/utils/request'
 
 export function getList(page: number) {
   return http.get<Item[]>('/items', { page }, { showLoading: true })
@@ -94,40 +127,62 @@ export function getList(page: number) {
 
 ### 本地存储
 
-所有 key 必须先在 `StorageKeys` 中声明，禁止直接调用 `wx.setStorageSync` 写散落的 key：
+所有 key 必须先在 `StorageKeys` 中声明，不直接调用 `uni.setStorageSync`：
 
 ```ts
-import { setItem, getItem, StorageKeys } from '../utils/storage'
+import { setItem, StorageKeys } from '@/utils/storage'
 
 setItem(StorageKeys.TOKEN, token, 7 * 24 * 3600 * 1000) // 第三个参数为过期时间（ms），省略表示永不过期
 ```
 
+### 平台差异（条件编译）
+
+微信专属能力必须用条件编译包起来，否则 H5 构建会报错或运行时报错：
+
+```ts
+// #ifdef MP-WEIXIN
+uni.getUpdateManager()
+// #endif
+```
+
+```html
+<!-- #ifdef H5 -->
+<view>仅网页版显示</view>
+<!-- #endif -->
+```
+
+常用平台标识：`MP-WEIXIN`（微信小程序）、`H5`、`MP`（所有小程序）。完整说明见 [条件编译文档](https://uniapp.dcloud.net.cn/tutorial/platform.html)。
+
+当前平台差异：
+
+| 能力 | 微信小程序 | H5 |
+| --- | --- | --- |
+| 登录 | `uni.login` 获取 code，后端换 token | 未实现。微信内打开可接公众号网页授权，普通浏览器需手机号验证码等方式 |
+| 版本更新提示 | 已实现（`App.vue`） | 不适用 |
+
 ### 新增页面
 
-1. 在 `miniprogram/pages/<name>/` 下创建 `<name>.ts / .wxml / .wxss / .json` 四个文件。
-2. 在 `app.json` 的 `pages` 数组中注册路径（数组第一项为启动页）。
-3. 使用的组件在页面 `.json` 的 `usingComponents` 中按需声明（已开启 `lazyCodeLoading` 按需注入）。
+1. 在 `src/pages/<name>/<name>.vue` 创建页面。
+2. 在 `src/pages.json` 的 `pages` 数组中注册（数组第一项为启动页）。
 
-### 新增组件
+### 组件
 
-- 自定义组件放 `miniprogram/components/<name>/`，引用路径写绝对路径 `/components/<name>/<name>`。
-- TDesign 组件引用路径格式：`tdesign-miniprogram/<组件名>/<组件名>`，组件列表见 [TDesign 文档](https://tdesign.tencent.com/miniprogram/overview)。
+- 自定义组件放 `src/components/<name>/<name>.vue`，符合 easycom 规则，页面中直接使用 `<name />`，无需 import。
+- Wot UI 组件以 `wd-` 开头（如 `<wd-button>`），已通过 easycom 自动引入，组件列表见 [Wot UI 文档](https://v1.wot-ui.cn/component/button.html)。
+- 修改 `pages.json` 的 easycom 配置后，需要改动任意页面触发重新编译才会生效。
 
 ### 样式
 
-- 全局 CSS 变量定义在 `app.wxss` 的 `page {}` 中，组件和页面通过 `var(--xxx)` 引用。
-- TDesign 主题色通过 `--td-brand-color` 等 `--td-*` 变量覆盖。
+- 设计变量定义在 `src/uni.scss`（如 `$color-primary`），在任意 `<style lang="scss">` 中直接使用。
+- 全局通用 class 写在 `App.vue` 的 `<style>` 中。注意：小程序中全局 class 对自定义组件内部不生效，组件样式写在组件自己的 `<style scoped>` 中。
+- Wot UI 主题色通过 `App.vue` 中的 `--wot-color-theme` 覆盖。
 - 尺寸统一使用 `rpx`。
 
 ### 代码规范
 
-- 文件命名：目录和文件使用 kebab-case（如 `section-card/section-card.ts`）。
-- 日志：`console.*` 输出使用英文，并带 `[模块名]` 前缀；面向用户的文案使用中文。
-- 类型检查：
-
-  ```bash
-  npm run typecheck
-  ```
+- 文件命名：目录和文件使用 kebab-case。
+- 路径别名：`@/` 指向 `src/`。
+- 日志：`console.*` 输出使用英文并带 `[模块名]` 前缀；面向用户的文案使用中文。
 
 ## 分支与提交
 
@@ -141,24 +196,33 @@ setItem(StorageKeys.TOKEN, token, 7 * 24 * 3600 * 1000) // 第三个参数为过
 
 ## 发布流程
 
-1. 开发者工具右上角 **上传**，填写版本号和备注。
-2. 小程序管理后台 **版本管理** 中将该版本设为 **体验版**，内部测试（此时 `envVersion = trial`）。
-3. 测试通过后 **提交审核**，审核通过后 **发布**（`envVersion = release`）。
+### 微信小程序
+
+1. 体验版：`npm run build:mp-weixin:test`；正式版：`npm run build:mp-weixin`。
+2. 微信开发者工具打开 `dist/build/mp-weixin`，右上角 **上传**，填写版本号和备注。
+3. 微信公众平台 **版本管理** 中设为 **体验版** 测试，通过后 **提交审核**，审核通过后 **发布**。
 
 发布前检查：
 
-- [ ] `project.config.json` 中 `appid` 为正式 AppID
-- [ ] `config/index.ts` 中 trial / release 的 baseURL 为真实地址，且已配置服务器合法域名
-- [ ] 已在管理后台完善小程序名称、头像、服务类目和用户隐私保护指引
-- [ ] 主包体积不超过 2MB（超出时使用分包 `subPackages`）
+- [ ] `src/manifest.json` 中 `mp-weixin.appid` 为正式 AppID
+- [ ] `.env.test` / `.env.production` 中的接口地址为真实地址，且已配置服务器合法域名
+- [ ] 已在微信公众平台完善小程序名称、头像、服务类目和用户隐私保护指引
+- [ ] 主包体积不超过 2MB（超出时在 `pages.json` 中配置分包 `subPackages`）
+
+### H5
+
+`npm run build:h5`，将 `dist/build/h5` 部署到任意静态服务器（Nginx、OSS 等）。
 
 ## 常见问题
 
-**打开项目报「未找到 tdesign-miniprogram/... 组件」**
-没有执行 `npm install` 或没有 **构建 npm**。按「快速开始」第 1、4 步操作。
+**微信开发者工具里看不到页面 / 提示缺少 app.json**
+导入的目录不对。应导入 `dist/dev/mp-weixin`（开发）或 `dist/build/mp-weixin`（发布），并确保对应的 npm 命令已执行。
 
-**请求报「不在以下 request 合法域名列表中」**
-开发阶段勾选「不校验合法域名」；体验版 / 正式版必须在管理后台配置域名，且域名必须是 HTTPS 并已备案。
+**H5 请求报跨域（CORS）错误**
+浏览器限制跨域，小程序没有这个限制。让后端开启 CORS，或在 `vite.config.ts` 中配置 `server.proxy` 代理。
 
-**`.ts` 文件没有被编译**
-确认 `project.config.json` → `setting.useCompilerPlugins` 中包含 `"typescript"`，并在开发者工具中重新编译。
+**小程序请求报「不在以下 request 合法域名列表中」**
+开发阶段在开发者工具 **详情 → 本地设置** 勾选「不校验合法域名」；体验版 / 正式版必须在微信公众平台配置 HTTPS 域名。
+
+**sass 编译报大量 deprecation 警告或错误**
+`sass` 版本高于 1.78.0。保持 `package.json` 中的锁定版本，不要升级。
